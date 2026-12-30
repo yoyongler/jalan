@@ -1,0 +1,11 @@
+# OS / editor noise
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Local tooling and secrets
+node_modules/
+.env
+.env.*
+*.log
+.impeccable/

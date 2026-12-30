@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en-SG" data-theme="dark" data-theme-pref="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>About &amp; Privacy — Jalan</title>
+  <meta name="description" content="About Jalan, a free Singapore BTT and FTT practice tool: where the questions come from, privacy, storage, and disclaimer.">
+  <meta name="theme-color" content="#0E181D">
+  <link rel="canonical" href="https://yoyongler.github.io/jalan/about.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Jalan">
+  <meta property="og:title" content="About &amp; Privacy — Jalan">
+  <meta property="og:description" content="Where Jalan’s BTT and FTT questions come from, how your data is stored, and our disclaimer.">
+  <meta property="og:url" content="https://yoyongler.github.io/jalan/about.html">
+  <meta property="og:image" content="https://yoyongler.github.io/jalan/assets/og-cover.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="About &amp; Privacy — Jalan">
+  <meta name="twitter:description" content="Where Jalan’s questions come from, how your data is stored, and our disclaimer.">
+  <meta name="twitter:image" content="https://yoyongler.github.io/jalan/assets/og-cover.png">
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Jalan">
+  <script>
+    (function () {
+      var pref = 'dark';
+      try {
+        var stored = localStorage.getItem('jalan.theme');
+        if (stored === 'light' || stored === 'dark' || stored === 'system') pref = stored;
+      } catch (err) { /* ignore */ }
+      var theme = pref;
+      if (pref === 'system') {
+        theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      }
+      document.documentElement.setAttribute('data-theme', theme);
+      document.documentElement.setAttribute('data-theme-pref', pref);
+    })();
+  </script>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#content">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="site-header__inner">
+      <a class="brand" href="index.html" aria-label="Jalan home">
+        <svg class="brand__mark" viewBox="0 0 36 36" width="34" height="34" aria-hidden="true">
+          <rect width="36" height="36" rx="10" fill="#1B4E9B"/>
+          <path d="M13 27V16.5A5.5 5.5 0 0 1 18.5 11H25" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+          <path d="M22.5 5.5 30 11l-7.5 5.5Z" fill="#fff"/>
+        </svg>
+        <span class="brand__word" translate="no">Jalan</span>
+      </a>
+      <a class="btn btn--primary" href="index.html">Open Practice</a>
+    </div>
+  </header>
+
+  <main id="content" class="about container" tabindex="-1">
+    <p class="about__back"><a class="link-btn" href="index.html">&larr; Back to Practice</a></p>
+    <h1>About Jalan</h1>
+    <p class="about__lede">Jalan is a free, friendly practice site for Singapore’s Basic Theory Test (BTT) and Final Theory Test (FTT). It runs entirely in your browser, with no sign-up and no server.</p>
+
+    <section class="about__section">
+      <h2>What you can do</h2>
+      <ul>
+        <li>Study all 16 BTT and FTT papers with instant answer feedback, or sit a timed mock test with a 90% pass mark.</li>
+        <li>Practise by topic, by signs and diagrams, or from questions you have not answered yet.</li>
+        <li>Build a mistake bank, bookmark tricky questions, and revisit missed questions.</li>
+        <li>Track best scores and attempts per paper, with progress saved in this browser.</li>
+      </ul>
+    </section>
+
+    <section class="about__section" id="sources">
+      <h2>Where the questions come from</h2>
+      <p>The question bank was extracted from a personal collection of BTT and FTT question screenshots: 799 question appearances across 16 papers, deduplicated into 688 unique questions. Question text is reproduced as it appears in those screenshots, including original typos; blank lines are shown as <code>_____</code>.</p>
+      <p>Jalan is an independent study aid. For the official material, use the links below:</p>
+      <ul>
+        <li><a href="https://www.police.gov.sg/docs/spf/SPF/Advisories/TP/BT-ENG-2126.pdf" target="_blank" rel="noopener noreferrer">Basic Theory of Driving handbook (PDF)</a></li>
+        <li><a href="https://www.police.gov.sg/docs/spf/SPF/Knowledge-Hub/Traffic/FT-ENG-2126-Revised.pdf" target="_blank" rel="noopener noreferrer">Final Theory of Driving handbook (PDF)</a></li>
+        <li><a href="https://www.police.gov.sg/e-services/practise-driving-and-riding-theory-test" target="_blank" rel="noopener noreferrer">SPF online practice sets</a></li>
+      </ul>
+      <p>Spotted a typo or a wrong answer? Use the <strong>Report Question</strong> button while practising to send us the details.</p>
+    </section>
+
+    <section class="about__section" id="privacy">
+      <h2>Privacy and your data</h2>
+      <p>Jalan has no accounts, no backend, no cookies, and no analytics or advertising trackers. Your progress, mistakes, bookmarks, attempts and in-progress sessions are stored only in your browser’s <code>localStorage</code>.</p>
+      <ul>
+        <li><strong>Export or import</strong> your progress from <strong>Your Data</strong> in the footer.</li>
+        <li><strong>Clear</strong> mistakes and bookmarks, or all saved progress, from the same dialog.</li>
+        <li>The fonts are self-hosted. A service worker caches app files on your device so the site works offline after the first visit.</li>
+        <li>Clearing your browser storage removes your saved progress permanently.</li>
+      </ul>
+    </section>
+
+    <section class="about__section">
+      <h2>Disclaimer</h2>
+      <p>Jalan is not affiliated with the Singapore Police Force, the Traffic Police, or any driving test centre. It is a study aid built from a personal question collection, and the official handbooks and test format should always be your final reference.</p>
+    </section>
+
+    <section class="about__section">
+      <h2>Source code</h2>
+      <p>The site’s source code is on <a href="https://github.com/yoyongler/jalan" target="_blank" rel="noopener noreferrer">GitHub</a>. Spotted a bug or want to suggest a feature? Open an issue there.</p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="site-footer__inner">
+      <p class="site-footer__note"><span translate="no">Jalan</span> is a free practice tool for Singapore’s BTT and FTT. It is not affiliated with the Singapore Traffic Police or any driving test centre.</p>
+      <div class="site-footer__links">
+        <a href="index.html">Practise</a>
+        <a href="#privacy">Privacy</a>
+        <a href="https://github.com/yoyongler/jalan" target="_blank" rel="noopener noreferrer">GitHub <span class="sr-only">(opens in new tab)</span></a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,32 @@
+{
+  "name": "Jalan — Singapore Driving Theory Practice",
+  "short_name": "Jalan",
+  "description": "Free practice for Singapore’s Basic and Final Theory driving tests, with study mode, mock tests, and topic practice.",
+  "lang": "en-SG",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0E181D",
+  "theme_color": "#0E181D",
+  "categories": ["education"],
+  "icons": [
+    {
+      "src": "assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
