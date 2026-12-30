@@ -9,3 +9,6 @@ node_modules/
 .env.*
 *.log
 .impeccable/
+
+# Local build output
+_site/
