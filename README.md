@@ -113,10 +113,10 @@ and in-progress sessions) stays in the browser's `localStorage`.
 
 ## Deploying
 
-The site is live on GitHub Pages at <https://yoyongler.github.io/jalan/>,
-deployed from the `main` branch root with `.nojekyll`. Hash routes need no
-server rewrite rules. On Cloudflare Pages or Netlify, leave the build command
-empty and publish the repository root.
+The site is published on GitHub Pages at <https://yoyongler.github.io/jalan/>
+by `.github/workflows/pages.yml` (GitHub Actions). Hash routes need no server
+rewrite rules. On Cloudflare Pages or Netlify, leave the build command empty
+and publish the repository root.
 
 ## Licensing & content
 
