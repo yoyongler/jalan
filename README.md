@@ -94,6 +94,10 @@ and in-progress sessions) stays in the browser's `localStorage`.
 - **Self-hosted fonts** — no third-party font requests; works offline.
 - **About & Privacy** — static `about.html` covering sources, privacy, data
   storage, disclaimer, and links to official SPF resources.
+- **Motion** — WAAPI question swaps, answer feedback, dialog open/close,
+  results count-up, smooth review expand/collapse and staggered reveals, plus a
+  bookmark toast. Respects `prefers-reduced-motion`; in-app scrolling stays
+  instant for quick navigation.
 
 ## Storage keys
 

@@ -1,6 +1,6 @@
 /* Jalan service worker — offline app shell and runtime image caching. */
 
-const CACHE = 'jalan-v1';
+const CACHE = 'jalan-v2';
 
 const SHELL = [
   './',
