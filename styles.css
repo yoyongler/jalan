@@ -3114,7 +3114,10 @@ html[data-theme-pref="system"] .theme-menu__label [data-theme-label-for="system"
 .mini-strip {
   max-height: 340px;
   overflow-y: auto;
-  padding-right: 2px;
+  padding: 4px;
+  margin-left: -4px;
+  margin-right: -4px;
+  margin-bottom: -4px;
 }
 
 /* ==========================================================================
