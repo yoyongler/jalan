@@ -23,13 +23,13 @@ and in-progress sessions) stays in the browser's `localStorage`.
 
 - `index.html`, `styles.css`, `app.js` — the site (single-page, vanilla HTML/CSS/JS)
 - `about.html` — About, sources, privacy and disclaimer page
-- `manifest.webmanifest`, `sw.js`, `assets/icon-*.png` — installable PWA with offline cache
+- `manifest.webmanifest`, `sw.js`, `assets/icon-*.png` — installable PWA with offline cache and stale-while-revalidate shell updates
 - `assets/fonts/` — self-hosted Atkinson Hyperlegible and Bricolage Grotesque (with OFL licences)
+- `data/meta.js` — small runtime metadata so the home page renders without loading the full question bank
 - `data/questions.json` — canonical question bank, topics and papers (see `data/README.md`)
-- `data/questions.js` — the same dataset wrapped as a script so the site also works
-  when opened straight from disk
+- `data/questions.js` — slim runtime question bank loaded on demand for quizzes; also works from `file://`
 - `data/tests/` — one JSON file per test paper, referencing canonical question IDs
-- `data/images/` — cropped illustrations and image answer options
+- `data/images/` — WebP cropped illustrations and image answer options
 
 ## Features
 
@@ -98,6 +98,9 @@ and in-progress sessions) stays in the browser's `localStorage`.
   results count-up, smooth review expand/collapse and staggered reveals, plus a
   bookmark toast. Respects `prefers-reduced-motion`; in-app scrolling stays
   instant for quick navigation.
+- **Performance** — home renders from compact metadata while the full question
+  bank loads on demand; WebP images; preloaded fonts and hero image; next-question
+  media prefetch; stale-while-revalidate service worker for near-instant repeat visits.
 
 ## Storage keys
 

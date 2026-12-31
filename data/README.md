@@ -4,12 +4,13 @@ Extracted from the `Driving Questions` screenshot folder (BTT and FTT papers).
 
 ## Files
 
-- `questions.json` — canonical question bank plus test papers and topics.
-- `questions.js` — the same data as `window.JALAN_DATA`, so the site also works from `file://`.
+- `questions.json` — canonical question bank plus test papers and topics (includes `source`/`sources` provenance).
+- `meta.js` — compact runtime metadata (`window.JALAN_META`: counts, topics, test paper metadata and question-to-topic map) for fast home-page rendering.
+- `questions.js` — slim runtime question bank (`window.JALAN_DATA`) loaded on demand when a quiz opens; strips provenance fields and works from `file://`.
 - `tests/btt-1.json` … `tests/btt-6.json`, `tests/ftt-1.json` … `tests/ftt-10.json` — one file per test paper. Each references canonical question IDs.
 - `images/` — cropped images:
-  - `<ID>.jpg` — the illustration/sign shown with a question.
-  - `<ID>-<A|B|C>.jpg` — image answer options for the "which sign / arm signal" questions.
+  - `<ID>.webp` — the illustration/sign shown with a question.
+  - `<ID>-<A|B|C>.webp` — image answer options for the "which sign / arm signal" questions.
 
 ## Dataset schema
 
@@ -38,7 +39,7 @@ Each canonical question:
     { "label": "C", "text": "You must look out for traffic from the right before proceeding straight ahead.", "image": null, "imageWidth": null, "imageHeight": null }
   ],
   "answer": "B",
-  "image": "images/BTT-1-Q02.jpg",
+  "image": "images/BTT-1-Q02.webp",
   "imageWidth": 281,
   "imageHeight": 212,
   "topic": "signs-signals",
@@ -57,9 +58,9 @@ Notes:
   BTT Test 1, so that paper has 49 items).
 - `answer` is the option label (`A`, `B`, or `C`) of the highlighted "Correct answer" cell.
 - `image` is null when the question has no illustration; image paths are relative to this
-  `data/` folder. `imageWidth` / `imageHeight` record the pixel dimensions so the site can
-  reserve layout space. Ten duplicate illustration files from repeated questions are no
-  longer referenced by the canonical bank.
+  `data/` folder and use WebP for fast loading. `imageWidth` / `imageHeight` record the
+  pixel dimensions so the site can reserve layout space. Ten duplicate illustration files
+  from repeated questions are no longer referenced by the canonical bank.
 - For image-option questions, `text` is null and `image` points to the cropped option picture.
 - `topic` is one of: `signs-signals`, `rules-right-of-way`, `speed-safety`,
   `parking-stopping`, `vehicle-controls`, `emergencies`, `law-offences`, `expressway`,

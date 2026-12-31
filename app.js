@@ -1,10 +1,12 @@
 (function () {
   'use strict';
 
-  const DATA = window.JALAN_DATA;
-  const ALL = DATA && Array.isArray(DATA.questions) ? DATA.questions : [];
-  const TOPICS = DATA && Array.isArray(DATA.topics) ? DATA.topics : [];
-  const TESTS = DATA && Array.isArray(DATA.tests) ? DATA.tests : [];
+  const META = window.JALAN_META || {};
+  const ALL = [];
+  const TOPICS = Array.isArray(META.topics) ? META.topics : [];
+  const TESTS = Array.isArray(META.tests) ? META.tests : [];
+  const QUESTION_TOPICS = META.questionTopics && typeof META.questionTopics === 'object' ? META.questionTopics : {};
+  const knownIds = new Set(Object.keys(QUESTION_TOPICS));
   const IMAGE_BASE = 'data/';
 
   const $app = document.getElementById('app');
@@ -34,16 +36,11 @@
   const questionTypes = new Map();
   const papers = new Map();
 
+  let dataLoaded = false;
+  let dataPromise = null;
+  let pendingRouteId = 0;
+
   TOPICS.forEach(function (t) { topicLabels.set(t.id, t.label); });
-
-  TESTS.forEach(function (test) {
-    (test.items || []).forEach(function (item) {
-      if (!questionTypes.has(item.id)) questionTypes.set(item.id, new Set());
-      questionTypes.get(item.id).add(test.testType);
-    });
-  });
-
-  ALL.forEach(function (q) { byId.set(q.id, q); });
 
   function paperQuestions(test) {
     return (test.items || []).map(function (item) {
@@ -63,7 +60,8 @@
       testType: test.testType,
       testNumber: test.testNumber,
       label: test.label,
-      questions: paperQuestions(test),
+      questionCount: test.questionCount || 0,
+      questions: [],
     });
   });
 
@@ -71,6 +69,92 @@
     if (a.testType !== b.testType) return a.testType === 'BTT' ? -1 : 1;
     return a.testNumber - b.testNumber;
   });
+
+  function hydrateData() {
+    if (dataLoaded) return;
+    const data = window.JALAN_DATA;
+    if (!data || !Array.isArray(data.questions)) {
+      throw new Error('Question data did not load.');
+    }
+    ALL.length = 0;
+    data.questions.forEach(function (q) { ALL.push(q); });
+    byId.clear();
+    ALL.forEach(function (q) { byId.set(q.id, q); });
+    backfillQuestionTopics(data);
+    questionTypes.clear();
+    const tests = Array.isArray(data.tests) ? data.tests : [];
+    tests.forEach(function (test) {
+      (test.items || []).forEach(function (item) {
+        if (!questionTypes.has(item.id)) questionTypes.set(item.id, new Set());
+        questionTypes.get(item.id).add(test.testType);
+      });
+    });
+    papers.clear();
+    tests.forEach(function (test) {
+      papers.set(test.id, {
+        key: test.id,
+        testType: test.testType,
+        testNumber: test.testNumber,
+        label: test.label,
+        questionCount: (test.items || []).length,
+        questions: paperQuestions(test),
+      });
+    });
+    dataLoaded = true;
+  }
+
+  function backfillQuestionTopics(data) {
+    if (knownIds.size) return;
+    (data.questions || []).forEach(function (q) {
+      QUESTION_TOPICS[q.id] = q.topic;
+      knownIds.add(q.id);
+    });
+  }
+
+  function ensureData() {
+    if (dataLoaded) return Promise.resolve();
+    if (dataPromise) return dataPromise;
+    dataPromise = new Promise(function (resolve, reject) {
+      if (window.JALAN_DATA) {
+        try {
+          hydrateData();
+          resolve();
+        } catch (err) {
+          dataPromise = null;
+          reject(err);
+        }
+        return;
+      }
+      const script = document.createElement('script');
+      script.src = 'data/questions.js';
+      script.async = true;
+      script.onload = function () {
+        try {
+          hydrateData();
+          resolve();
+        } catch (err) {
+          dataPromise = null;
+          reject(err);
+        }
+      };
+      script.onerror = function () {
+        dataPromise = null;
+        reject(new Error('Could not load question data.'));
+      };
+      document.head.appendChild(script);
+    });
+    return dataPromise;
+  }
+
+  function showDataError() {
+    setTitle(HOME_TITLE);
+    $app.innerHTML = `
+      <div class="empty-state container">
+        <h1>Questions Are Missing</h1>
+        <p>Could not load the question bank. Check your connection and reload the page.</p>
+      </div>
+    `;
+  }
 
   const MIX_LENGTHS = [
     { id: '10', label: '10' },
@@ -326,7 +410,7 @@
 
   function bookmarkIds() {
     const map = getBookmarks();
-    return Object.keys(map).filter(function (id) { return byId.has(id); }).sort(function (a, b) {
+    return Object.keys(map).filter(function (id) { return knownIds.has(id); }).sort(function (a, b) {
       return (map[b] || 0) - (map[a] || 0);
     });
   }
@@ -338,7 +422,7 @@
 
   function mistakeIds() {
     const map = getMistakeBank();
-    return Object.keys(map).filter(function (id) { return byId.has(id); }).sort(function (a, b) {
+    return Object.keys(map).filter(function (id) { return knownIds.has(id); }).sort(function (a, b) {
       const ma = map[a] || {};
       const mb = map[b] || {};
       return (mb.misses || 0) - (ma.misses || 0) || (mb.at || 0) - (ma.at || 0);
@@ -408,8 +492,9 @@
     let unique = 0;
     let seen = 0;
     let correct = 0;
-    ALL.forEach(function (q) {
-      const s = stats[q.id];
+    Object.keys(stats).forEach(function (id) {
+      if (!knownIds.has(id)) return;
+      const s = stats[id];
       if (s && s.seen) {
         unique += 1;
         seen += s.seen;
@@ -429,9 +514,9 @@
     let tried = 0;
     let seen = 0;
     let correct = 0;
-    ALL.forEach(function (q) {
-      if (q.topic !== topicId) return;
-      const s = stats[q.id];
+    Object.keys(stats).forEach(function (id) {
+      if (QUESTION_TOPICS[id] !== topicId) return;
+      const s = stats[id];
       if (s && s.seen) {
         tried += 1;
         seen += s.seen;
@@ -447,11 +532,7 @@
   }
 
   function unseenCount() {
-    const stats = getStats();
-    return ALL.filter(function (q) {
-      const s = stats[q.id];
-      return !s || !s.seen;
-    }).length;
+    return Math.max(0, knownIds.size - practiceSummary().unique);
   }
 
   /* ------------------------------------------------------------------ *
@@ -516,7 +597,7 @@
     if (!s || typeof s !== 'object') return false;
     const ids = Array.isArray(s.questionIds) ? s.questionIds : [];
     if (!ids.length) return false;
-    return ids.every(function (id) { return byId.has(id); });
+    return ids.every(function (id) { return knownIds.has(id); });
   }
 
   function getSessionStore() {
@@ -1180,6 +1261,7 @@
     const route = parseHash();
     if (!route) return;
     if (route.name === 'home') {
+      pendingRouteId += 1;
       const fromOther = state.view !== 'home';
       state.homeTab = route.tab;
       writeHomeTab(route.tab);
@@ -1195,6 +1277,16 @@
       } else if (fromOther) {
         scrollTop();
       }
+      return;
+    }
+    if (!dataLoaded) {
+      const requestId = ++pendingRouteId;
+      ensureData().then(function () {
+        if (requestId !== pendingRouteId) return;
+        handleRoute();
+      }).catch(function () {
+        if (requestId === pendingRouteId) showDataError();
+      });
       return;
     }
     if (route.name === 'paper') { openPaperRoute(route); return; }
@@ -1216,6 +1308,12 @@
     const s = latestSession();
     if (!s) {
       renderHome({});
+      return;
+    }
+    if (!dataLoaded) {
+      ensureData().then(function () {
+        resumeFromSession();
+      }).catch(showDataError);
       return;
     }
     let quiz = null;
@@ -1620,16 +1718,16 @@
     const attempts = getAttempts();
     const tab = state.homeTab;
     const tabPapers = paperList.filter(function (p) { return p.testType === tab; });
-    const totalQuestions = DATA.counts && DATA.counts.total ? DATA.counts.total : ALL.length;
+    const totalQuestions = META.counts && META.counts.total ? META.counts.total : knownIds.size;
 
     const statsSummary = practiceSummary();
     const bookmarksCount = bookmarkIds().length;
     const mistakesCount = mistakeIds().length;
-    const picturesCount = ALL.filter(function (q) { return !!q.image; }).length;
+    const picturesCount = META.counts && Number.isFinite(META.counts.pictures) ? META.counts.pictures : 0;
     const unseen = unseenCount();
 
     const statsText = statsSummary.seen
-      ? formatNumber(statsSummary.unique) + ' of ' + formatNumber(ALL.length) + ' questions tried, ' + statsSummary.accuracy + '% correct.'
+      ? formatNumber(statsSummary.unique) + ' of ' + formatNumber(META.counts && META.counts.unique ? META.counts.unique : knownIds.size) + ' questions tried, ' + statsSummary.accuracy + '% correct.'
       : 'Answer a few questions and your progress will show up here.';
     const isReturning = statsSummary.seen > 0 || hasProgress;
 
@@ -1650,8 +1748,11 @@
 
     const mixScope = state.mixAll ? 'all' : tab.toLowerCase();
     const mixLength = String(state.mixLength);
-    const mixPool = poolForScope(mixScope);
-    const mixTotal = mixLength === 'all' ? mixPool.length : Math.min(parseInt(mixLength, 10) || 20, mixPool.length);
+    const poolCounts = META.counts && META.counts.pool ? META.counts.pool : null;
+    const mixPoolCount = poolCounts
+      ? (mixScope === 'btt' ? poolCounts.btt : mixScope === 'ftt' ? poolCounts.ftt : poolCounts.all)
+      : knownIds.size;
+    const mixTotal = mixLength === 'all' ? mixPoolCount : Math.min(parseInt(mixLength, 10) || 20, mixPoolCount);
     const mixScopeLabel = state.mixAll ? 'all papers' : tab + ' papers';
 
     const mixerHtml = `
@@ -1676,7 +1777,7 @@
     const paperRows = tabPapers.map(function (paper) {
       const entry = best[paper.key];
       const arr = Array.isArray(attempts[paper.key]) ? attempts[paper.key] : [];
-      const total = paper.questions.length;
+      const total = paper.questionCount || paper.questions.length;
       const studySaved = validSession(sessionStore['paper:' + paper.key + ':study']);
       const mockSaved = validSession(sessionStore['paper:' + paper.key + ':mock']);
       let bestHtml = '';
@@ -1784,18 +1885,18 @@
             ${!isReturning ? '<p class="hero__lede">Practise every question from Singapore’s Basic and Final Theory papers. Choose an answer and find out straight away if it’s right, so the signs and rules stick.</p>' : ''}
             ${(!isReturning || !hasProgress) ? '<div class="hero__actions"><a class="btn btn--primary" href="#papers">Choose a Paper</a></div>' : ''}
             ${resumeHtml}
-            ${!isReturning ? `<p class="hero__foot">${formatNumber(totalQuestions)} questions across ${formatNumber(paperList.length)} papers (${formatNumber(ALL.length)} unique). No sign-up needed, and your progress stays on this device.</p>` : ''}
+            ${!isReturning ? `<p class="hero__foot">${formatNumber(totalQuestions)} questions across ${formatNumber(paperList.length)} papers (${formatNumber(META.counts && META.counts.unique ? META.counts.unique : knownIds.size)} unique). No sign-up needed, and your progress stays on this device.</p>` : ''}
           </div>
           <div class="hero__art">
             <div class="hero__mat" aria-hidden="true"></div>
             <figure class="sign-plate sign-plate--back">
-              <img src="${IMAGE_BASE}images/BTT-1-Q37.jpg" width="281" height="211" decoding="async" alt="Illustration from a question about passing a stationary bus.">
+              <img src="${IMAGE_BASE}images/BTT-1-Q37.webp" width="281" height="211" decoding="async" alt="Illustration from a question about passing a stationary bus.">
             </figure>
             <figure class="sign-plate sign-plate--mid">
-              <img src="${IMAGE_BASE}images/BTT-4-Q06.jpg" width="281" height="212" decoding="async" alt="Warning sign for a cross-road ahead.">
+              <img src="${IMAGE_BASE}images/BTT-4-Q06.webp" width="281" height="212" decoding="async" alt="Warning sign for a cross-road ahead.">
             </figure>
             <figure class="sign-plate sign-plate--front">
-              <img src="${IMAGE_BASE}images/BTT-1-Q02.jpg" width="281" height="212" decoding="async" fetchpriority="high" alt="Blue keep-left road sign.">
+              <img src="${IMAGE_BASE}images/BTT-1-Q02.webp" width="281" height="212" decoding="async" fetchpriority="high" alt="Blue keep-left road sign.">
             </figure>
           </div>
         </section>
@@ -1966,6 +2067,31 @@
       ${BOOKMARK_SVG}
       <span data-bookmark-label>${bookmarkLabel(isMock, isBookmarked)}</span>
     </button>`;
+  }
+
+  function prefetchNextQuestionMedia() {
+    const q = state.quiz;
+    if (!q) return;
+    const next = q.questions[q.index + 1];
+    if (!next) return;
+    const urls = [];
+    if (next.image) urls.push(IMAGE_BASE + next.image);
+    (next.options || []).forEach(function (o) {
+      if (o.image) urls.push(IMAGE_BASE + o.image);
+    });
+    if (!urls.length) return;
+    const load = function () {
+      urls.forEach(function (src) {
+        const img = new Image();
+        img.decoding = 'async';
+        img.src = src;
+      });
+    };
+    if (typeof window.requestIdleCallback === 'function') {
+      window.requestIdleCallback(load, { timeout: 900 });
+    } else {
+      window.setTimeout(load, 200);
+    }
   }
 
   function submitDialogHtml() {
@@ -2236,6 +2362,7 @@
     }
 
     startMockTimer(q);
+    prefetchNextQuestionMedia();
   }
 
   /* ------------------------------------------------------------------ *
@@ -2781,7 +2908,7 @@
       return sum + (Array.isArray(arr) ? arr.length : 0);
     }, 0);
     const rows = [
-      ['Questions tried', formatNumber(summary.unique) + ' of ' + formatNumber(ALL.length)],
+      ['Questions tried', formatNumber(summary.unique) + ' of ' + formatNumber(META.counts && META.counts.unique ? META.counts.unique : knownIds.size)],
       ['Accuracy', summary.accuracy === null ? 'Not started' : summary.accuracy + '%'],
       ['Paper attempts', formatNumber(attemptCount)],
       ['Mistakes to review', formatNumber(mistakeIds().length)],
@@ -3237,26 +3364,10 @@
     });
   }
 
-  if (!ALL.length) {
-    setTitle(HOME_TITLE);
-    $app.innerHTML = `
-      <div class="empty-state container">
-        <h1>Questions Are Missing</h1>
-        <p>Could not load data/questions.js. Make sure the file sits next to index.html in the data folder.</p>
-      </div>
-    `;
+  if (!META || !TOPICS.length || !knownIds.size) {
+    showDataError();
     return;
   }
 
-  const bootRoute = parseHash();
-  if (bootRoute) {
-    handleRoute();
-  } else {
-    state.view = 'home';
-    renderHome({});
-    if (location.hash === '#papers') {
-      const target = document.getElementById('papers');
-      if (target) target.scrollIntoView();
-    }
-  }
+  handleRoute();
 })();
