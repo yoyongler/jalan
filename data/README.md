@@ -59,8 +59,8 @@ Notes:
 - `answer` is the option label (`A`, `B`, or `C`) of the highlighted "Correct answer" cell.
 - `image` is null when the question has no illustration; image paths are relative to this
   `data/` folder and use WebP for fast loading. `imageWidth` / `imageHeight` record the
-  pixel dimensions so the site can reserve layout space. Ten duplicate illustration files
-  from repeated questions are no longer referenced by the canonical bank.
+  pixel dimensions so the site can reserve layout space. Unreferenced duplicate
+  illustration files from repeated questions were removed.
 - For image-option questions, `text` is null and `image` points to the cropped option picture.
 - `topic` is one of: `signs-signals`, `rules-right-of-way`, `speed-safety`,
   `parking-stopping`, `vehicle-controls`, `emergencies`, `law-offences`, `expressway`,
